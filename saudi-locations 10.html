@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل المناطق والمواقع</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; direction: rtl; background: #f0f4f2; color: #1a1a1a; min-height: 100vh; }
+  .hero { background: linear-gradient(135deg, #04342C 0%, #085041 40%, #1D9E75 100%); padding: 2.5rem 1.5rem 2rem; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 35px); }
+  .hero-emoji { font-size: 42px; margin-bottom: 10px; display: block; position: relative; }
+  .hero h1 { font-size: 24px; font-weight: 600; color: #9FE1CB; margin-bottom: 6px; position: relative; }
+  .hero p { font-size: 13px; color: rgba(159,225,203,0.75); position: relative; }
+  .stats { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; position: relative; }
+  .stat { background: rgba(29,158,117,0.25); border: 1px solid rgba(29,158,117,0.5); border-radius: 20px; padding: 4px 14px; font-size: 12px; color: #9FE1CB; }
+  .container { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; }
+  .search-wrap { position: relative; margin-bottom: 1rem; }
+  .search-wrap svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: #888; pointer-events: none; }
+  #search { width: 100%; padding: 11px 40px 11px 14px; font-size: 14px; border-radius: 10px; border: 1px solid #d0d0d0; background: #fff; color: #1a1a1a; outline: none; font-family: inherit; transition: border-color 0.2s; }
+  #search:focus { border-color: #1D9E75; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .filter-btn { padding: 6px 14px; font-size: 12px; border-radius: 20px; border: 1px solid #d0d0d0; background: #fff; color: #555; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .filter-btn:hover { border-color: #1D9E75; color: #085041; }
+  .filter-btn.active { background: #085041; color: #9FE1CB; border-color: #085041; }
+  .zone-header { display: flex; align-items: center; gap: 8px; background: #fff; border-right: 4px solid #1D9E75; border-radius: 8px; padding: 10px 14px; margin: 1.2rem 0 8px; font-size: 13px; font-weight: 600; color: #085041; box-shadow: 0 1px 3px rgba(0,0,0,0.06); flex-wrap: wrap; }
+  .zone-header .zdist { margin-right: auto; font-size: 11px; color: #888; font-weight: 400; }
+  .count-badge { background: #E1F5EE; color: #085041; border-radius: 10px; padding: 2px 8px; font-size: 11px; font-weight: 400; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-bottom: 4px; }
+  .loc-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 10px; padding: 11px 13px; cursor: pointer; text-decoration: none; display: block; transition: all 0.15s; color: inherit; }
+  .loc-card:hover { border-color: #1D9E75; background: #f0faf6; transform: translateY(-1px); box-shadow: 0 3px 8px rgba(29,158,117,0.12); }
+  .loc-name { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .loc-name svg { width: 13px; height: 13px; color: #1D9E75; flex-shrink: 0; }
+  .loc-tribe { font-size: 11px; color: #888; display: flex; align-items: center; gap: 4px; }
+  .loc-tribe svg { width: 12px; height: 12px; color: #1D9E75; }
+  .no-results { text-align: center; padding: 3rem; color: #888; font-size: 14px; }
+  .footer { text-align: center; padding: 1.5rem; font-size: 12px; color: #aaa; border-top: 1px solid #e8e8e8; margin-top: 2rem; }
+  @media (max-width: 480px) { .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .hero h1 { font-size: 20px; } }
+
+  /* ===== Map Modal ===== */
+  .map-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.65); z-index: 1000;
+    align-items: center; justify-content: center; padding: 1rem;
+  }
+  .map-overlay.active { display: flex; }
+  .map-modal {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 780px;
+    overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    display: flex; flex-direction: column; max-height: 90vh;
+  }
+  .map-modal-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px; border-bottom: 1px solid #eee; background: #f8f8f8;
+  }
+  .map-modal-title { font-size: 16px; font-weight: 600; color: #1a1a1a; flex: 1; }
+  .map-close-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: #e8e8e8; cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    color: #555; transition: background .15s; flex-shrink: 0;
+  }
+  .map-close-btn:hover { background: #d0d0d0; }
+  .map-modal-actions {
+    display: flex; gap: 8px; padding: 10px 16px;
+    background: #f8f8f8; border-bottom: 1px solid #eee; flex-wrap: wrap;
+  }
+  .map-action-btn {
+    padding: 7px 14px; font-size: 12px; border-radius: 8px;
+    border: 1px solid #d0d0d0; background: #fff; cursor: pointer;
+    font-family: inherit; color: #333; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+  }
+  .map-action-btn:hover { border-color: #1D9E75; color: #085041; }
+  .map-action-btn.primary { background: #085041; color: #fff; border-color: #085041; }
+  .map-action-btn.primary:hover { background: #0a6050; }
+  .map-iframe-wrap { flex: 1; position: relative; }
+  .map-iframe-wrap iframe { width: 100%; height: 420px; border: none; display: block; }
+</style>
+</head>
+<body>
+
+<!-- ===== Map Modal ===== -->
+<div class="map-overlay" id="mapOverlay" onclick="closeMap(event)">
+  <div class="map-modal">
+    <div class="map-modal-header">
+      <div>
+        <div class="map-modal-title" id="mapTitle">الموقع</div>
+        <div style="font-size:12px;color:#888;margin-top:2px" id="mapSub"></div>
+      </div>
+      <button class="map-close-btn" onclick="closeMapBtn()">✕</button>
+    </div>
+    <div class="map-modal-actions">
+      <a id="mapOpenLink" class="map-action-btn primary" href="#" target="_blank" rel="noopener">🗺️ فتح في Google Maps</a>
+      <button class="map-action-btn" onclick="closeMapBtn()">✕ إغلاق</button>
+    </div>
+    <div class="map-iframe-wrap">
+      <iframe id="mapFrame" src="" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+function openMap(name, query, sub) {
+  var q = encodeURIComponent(query);
+  document.getElementById('mapTitle').textContent = name;
+  document.getElementById('mapSub').textContent = sub || '';
+  document.getElementById('mapOpenLink').href = 'https://www.google.com/maps/search/' + q;
+  document.getElementById('mapFrame').src = 'https://maps.google.com/maps?q=' + q + '&output=embed&hl=ar&z=12';
+  document.getElementById('mapOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeMapBtn() {
+  document.getElementById('mapOverlay').classList.remove('active');
+  document.getElementById('mapFrame').src = '';
+  document.body.style.overflow = '';
+}
+function closeMap(e) {
+  if (e.target === document.getElementById('mapOverlay')) closeMapBtn();
+}
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeMapBtn(); });
+</script>
+
+<div class="hero">
+  <span class="hero-emoji">&#128506;&#65039;</span>
+  <h1>&#1583;&#1604;&#1610;&#1604; &#1575;&#1604;&#1605;&#1606;&#1575;&#1591;&#1602; &#1608;&#1575;&#1604;&#1605;&#1608;&#1575;&#1602;&#1593;</h1>
+  <p>&#1575;&#1590;&#1594;&#1591; &#1593;&#1604;&#1609; &#1571;&#1610; &#1605;&#1608;&#1602;&#1593; &#1604;&#1601;&#1578;&#1581;&#1607; &#1605;&#1576;&#1575;&#1588;&#1585;&#1577;&#64; Google Maps</p>
+  <div class="stats">
+    <div class="stat">&#128205; +120 &#1605;&#1608;&#1602;&#1593;</div>
+    <div class="stat">&#128101; &#1602;&#1576;&#1575;&#1574;&#1604; &#1605;&#1578;&#1593;&#1583;&#1583;&#1577;</div>
+    <div class="stat">&#127961;&#65039; &#1605;&#1606;&#1575;&#1591;&#1602; &#1605;&#1578;&#1606;&#1608;&#1593;&#1577;</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="search" type="text" placeholder="ابحث عن منطقة أو قبيلة...">
+  </div>
+  <div class="filters">
+    <button class="filter-btn active" data-zone="all">الكل</button>
+    <button class="filter-btn" data-zone="قريب">قريبة من المدينة</button>
+    <button class="filter-btn" data-zone="متوسط">متوسطة البعد</button>
+    <button class="filter-btn" data-zone="بعيد">بعيدة</button>
+    <button class="filter-btn" data-zone="القصيم">القصيم</button>
+    <button class="filter-btn" data-zone="حائل">حائل</button>
+  </div>
+  <div id="content"></div>
+  <div class="footer">جميع الروابط تفتح Google Maps مباشرة</div>
+</div>
+
+<script>
+var data = [
+  { zone:"قريب", dist:"0-80 كم", label:"المناطق القريبة من المدينة المنورة", locations:[
+    {n:"الخرماء", t:"الرويثي", q:"الخرماء وادي الصفراء"},
+    {n:"الحمراء وادي الصفراء", t:"الحوازم", q:"الحمراء وادي الصفراء"},
+    {n:"الآب", t:"الحوازم", q:"الآب وادي الصفراء"},
+    {n:"خيف أم ذيان", t:"المغامسة", q:"خيف ام ذيان"},
+    {n:"الحسينية", t:"", q:"الحسينية"},
+    {n:"وادي الجي", t:"المحاميد", q:"وادي الجي"},
+    {n:"الواسطة", t:"الرتوع المحاميد", q:"الواسطة"},
+    {n:"الروحاء", t:"", q:"الروحاء"},
+    {n:"جبل ورقان", t:"", q:"جبل ورقان"},
+    {n:"جبل الفقارة", t:"", q:"جبل الفقارة"},
+    {n:"جبل شيبان", t:"", q:"جبل شيبان"},
+    {n:"جبل قدس", t:"", q:"جبل قدس"}
+  ]},
+  { zone:"قريب", dist:"50-150 كم", label:"مناطق المخاليف", locations:[
+    {n:"المحفر", t:"المخاليف", q:"المحفر"},
+    {n:"عرجاء", t:"المخاليف", q:"عرجاء"},
+    {n:"العيثمة", t:"المخاليف", q:"العيثمة"},
+    {n:"الجفن", t:"المخاليف", q:"الجفن"},
+    {n:"عريفجان", t:"المخاليف", q:"عريفجان"},
+    {n:"الصلبية", t:"المخاليف", q:"الصلبية"},
+    {n:"الطوال", t:"المخاليف", q:"الطوال"},
+    {n:"جبيرة الطوال", t:"المخاليف", q:"جبيرة الطوال"}
+  ]},
+  { zone:"قريب", dist:"60-120 كم", label:"مناطق العوفان", locations:[
+    {n:"النخيل", t:"العوفان", q:"النخيل"},
+    {n:"الكريزية", t:"العوفان", q:"الكريزية"},
+    {n:"القاحة", t:"العوفان", q:"القاحة"}
+  ]},
+  { zone:"قريب", dist:"80-150 كم", label:"مناطق الرويثي والشاماني والحيسوني", locations:[
+    {n:"المرية", t:"الرويثي", q:"المرية"},
+    {n:"الشقرة", t:"الشاماني", q:"الشقرة"},
+    {n:"الخريشا", t:"الشاماني", q:"الخريشا"},
+    {n:"الشقران", t:"الحيسوني", q:"الشقران"},
+    {n:"الحيسونية", t:"", q:"الحيسونية"}
+  ]},
+  { zone:"متوسط", dist:"100-200 كم", label:"مناطق السحمان والفريدي والقليطي والكحلة", locations:[
+    {n:"صبحا", t:"السحمان", q:"صبحا"},
+    {n:"السيح", t:"السحمان", q:"السيح"},
+    {n:"النقرة", t:"الفريدي", q:"النقرة"},
+    {n:"الصمد", t:"القليطي", q:"الصمد"},
+    {n:"المويلح", t:"الكحلة", q:"المويلح"}
+  ]},
+  { zone:"متوسط", dist:"120-250 كم", label:"مناطق السليمي (ولد سليم)", locations:[
+    {n:"إمباري", t:"السليمي", q:"امباري"},
+    {n:"بحرة", t:"السليمي", q:"بحرة"},
+    {n:"بدع جاوان", t:"السليمي", q:"بدع جاوان"},
+    {n:"البعايث", t:"السليمي", q:"البعايث"},
+    {n:"الثمامية", t:"السليمي", q:"الثمامية"},
+    {n:"الحاجر", t:"السليمي", q:"الحاجر"},
+    {n:"حريد", t:"السليمي", q:"حريد"},
+    {n:"الحمودية", t:"السليمي", q:"الحمودية"},
+    {n:"ذوقان الركايا", t:"السليمي", q:"ذوقان الركايا"},
+    {n:"الرفايع", t:"السليمي", q:"الرفايع"},
+    {n:"روضة العبل", t:"السليمي", q:"روضة العبل"},
+    {n:"الزغيبية", t:"السليمي", q:"الزغيبية"},
+    {n:"ساق", t:"السليمي", q:"ساق"},
+    {n:"السمار", t:"السليمي", q:"السمار"},
+    {n:"سميرا", t:"السليمي", q:"سميرا"},
+    {n:"الطرفاوي", t:"السليمي", q:"الطرفاوي"},
+    {n:"العجاجة", t:"السليمي", q:"العجاجة"},
+    {n:"عمائر العقاب", t:"السليمي", q:"عماير العقاب"},
+    {n:"الغانمية", t:"السليمي", q:"الغانمية"},
+    {n:"القرين", t:"السليمي", q:"القرين"},
+    {n:"كتيفة", t:"السليمي", q:"كتيفة"},
+    {n:"المحلاني", t:"السليمي", q:"المحلاني"},
+    {n:"مران", t:"السليمي", q:"مران"},
+    {n:"مشاش", t:"السليمي", q:"مشاش"},
+    {n:"مشاش جاوان", t:"السليمي", q:"مشاش جاوان"},
+    {n:"وتدة", t:"السليمي", q:"وتدة"},
+    {n:"وسيط", t:"السليمي", q:"وسيط"},
+    {n:"الجابرية", t:"السليمي", q:"الجابرية حائل"}
+  ]},
+  { zone:"متوسط", dist:"120-250 كم", label:"مناطق الحنيني", locations:[
+    {n:"الدليمية", t:"الحنيني", q:"الدليمية"},
+    {n:"القعساء", t:"الحنيني", q:"القعساء"}
+  ]},
+  { zone:"متوسط", dist:"130-220 كم", label:"مناطق الطرسان والنملة", locations:[
+    {n:"العوشزي", t:"الطرسان", q:"العوشزي"},
+    {n:"قريطة", t:"الطرسان", q:"قريطة"},
+    {n:"نبيها", t:"الطرسان", q:"نبيها"},
+    {n:"بطيحان", t:"النملة", q:"بطيحان"}
+  ]},
+  { zone:"متوسط", dist:"150-250 كم", label:"مناطق المزيني والبيضاني والترجمي واللقماني", locations:[
+    {n:"الفوارة", t:"المزيني", q:"الفوارة"},
+    {n:"ثادج", t:"البيضاني", q:"ثادج"},
+    {n:"خلص", t:"الترجمي", q:"خلص"},
+    {n:"السديرة", t:"اللقماني", q:"السديرة"}
+  ]},
+  { zone:"متوسط", dist:"100-280 كم", label:"مناطق الجابري والوسيدي والذويبي وغيرهم", locations:[
+    {n:"الحجرية", t:"الجابري", q:"الحجرية"},
+    {n:"مشذوبة", t:"الوسيدي", q:"مشذوبة"},
+    {n:"الشبيكية", t:"الذويبي", q:"الشبيكية"},
+    {n:"عطا", t:"الذويبي", q:"عطا"},
+    {n:"البعجا", t:"الزغيبات", q:"البعجا"},
+    {n:"قبة الفرم", t:"الفرم", q:"قبة الفرم"},
+    {n:"الدحلة", t:"البلاجي", q:"الدحلة"},
+    {n:"دهيما", t:"الحصنان", q:"دهيما"},
+    {n:"الهندية", t:"العلوي", q:"الهندية"},
+    {n:"اليتمة", t:"السهلي", q:"اليتمة"},
+    {n:"النومانية", t:"الحبارتة من مزينة", q:"النومانية"},
+  ]},
+  { zone:"متوسط", dist:"80-280 كم", label:"مناطق متنوعة", locations:[
+    {n:"عقلة الصقور", t:"", q:"عقلة الصقور"},
+    {n:"الصمعورية", t:"", q:"الصمعورية"},
+    {n:"النحيتية", t:"", q:"النحيتية"},
+    {n:"الطرفية", t:"", q:"الطرفية"},
+    {n:"مطربة", t:"", q:"مطربة"},
+    {n:"البصيري", t:"", q:"البصيري"},
+    {n:"البديعة", t:"", q:"البديعة"},
+    {n:"اللغفية", t:"", q:"اللغفية"},
+    {n:"الهمجة", t:"", q:"الهمجة"},
+    {n:"الصويتية", t:"", q:"الصويتية"},
+    {n:"حضراء", t:"", q:"حضراء"},
+    {n:"الحنينية", t:"", q:"الحنينية"},
+    {n:"البتراء", t:"", q:"البتراء"},
+    {n:"روضة قرادن", t:"", q:"روضة قرادن"},
+    {n:"الداث", t:"", q:"الداث"},
+    {n:"دوبح", t:"", q:"دوبح"},
+    {n:"النمرية", t:"", q:"النمرية"},
+    {n:"الفويلق", t:"", q:"الفويلق"},
+    {n:"الزبيرة", t:"", q:"الزبيرة"},
+    {n:"خصيبة", t:"", q:"خصيبة"},
+    {n:"كبد", t:"", q:"كبد"},
+    {n:"الأسياح", t:"", q:"الاسياح"},
+    {n:"القوارة", t:"", q:"القوارة"},
+    {n:"الغيدانية", t:"", q:"الغيدانية"},
+    {n:"الأحمدية", t:"", q:"الاحمدية"},
+    {n:"بلغة", t:"", q:"بلغة"},
+    {n:"الماوية", t:"", q:"الماوية"},
+    {n:"النفازي", t:"", q:"النفازي"},
+    {n:"الخطيم", t:"", q:"الخطيم"},
+    {n:"الصليبي", t:"", q:"الصليبي"},
+    {n:"الزهيرية", t:"", q:"الزهيرية"},
+    {n:"الخيف", t:"", q:"الخيف"},
+    {n:"الصدارة", t:"", q:"الصدارة"},
+    {n:"الرذايا", t:"", q:"الرذايا"},
+    {n:"المسيجيد", t:"", q:"المسيجيد"},
+    {n:"دخنة", t:"", q:"دخنة"},
+    {n:"مستورة", t:"", q:"مستورة"},
+    {n:"الضميرية", t:"", q:"الضميرية"},
+    {n:"الفقير", t:"", q:"الفقير"},
+    {n:"الفارع", t:"", q:"الفارع"},
+    {n:"ستار", t:"", q:"ستار"},
+    {n:"الأسامر", t:"", q:"الاسامر"},
+    {n:"الخرشا", t:"", q:"الخرشا"},
+    {n:"المحمدية", t:"", q:"المحمدية"},
+    {n:"أبو نخلة", t:"", q:"ابو نخلة"},
+    {n:"الفواويز", t:"", q:"الفواويز"},
+    {n:"الجرير", t:"", q:"الجرير"},
+    {n:"الأشعيل", t:"", q:"الاشعيل"},
+    {n:"العرداء", t:"", q:"العرداء"},
+    {n:"المطيوي", t:"", q:"المطيوي"},
+    {n:"المصك", t:"", q:"المصك"},
+    {n:"الحجازية", t:"", q:"الحجازية"},
+    {n:"دريمحة", t:"", q:"دريمحة"},
+    {n:"الضلفعة", t:"", q:"الضلفعة"},
+    {n:"عمائر سعيدة", t:"", q:"عماير سعيدة"},
+    {n:"الجمعية", t:"", q:"الجمعية"},
+    {n:"الوسيطا", t:"", q:"الوسيطا"},
+    {n:"العمور", t:"", q:"العمور"},
+    {n:"الترمس", t:"", q:"الترمس"},
+    {n:"حزرة", t:"", q:"حزرة"},
+    {n:"طاشا", t:"", q:"طاشا"},
+    {n:"وادي حجر", t:"", q:"وادي حجر"},
+    {n:"الهميج", t:"", q:"الهميج"}
+  ]},
+  { zone:"قريب", dist:"50-120 كم", label:"مناطق وادي ريم وملل والنقيعة", locations:[
+    {n:"وادي ريم", t:"", q:"وادي ريم"},
+    {n:"ملل", t:"", q:"ملل"},
+    {n:"اللثامة", t:"", q:"اللثامة"},
+    {n:"النقيعة", t:"", q:"النقيعة"},
+    {n:"الصويدرة", t:"", q:"الصويدرة"}
+  ]},
+  { zone:"بعيد", dist:"300-450 كم", label:"مناطق القصيم", locations:[
+    {n:"الذيبية", t:"", q:"الذيبية القصيم"},
+    {n:"القليب", t:"المخاليف", q:"القليب القصيم"},
+    {n:"القيصومة", t:"", q:"القيصومة القصيم"}
+  ]},
+  { zone:"حائل", dist:"400-550 كم", label:"مناطق حائل", locations:[
+    {n:"الصفران", t:"الحنيني", q:"الصفران حائل"},
+    {n:"الديماسة", t:"الحنيني", q:"الديماسة حائل"},
+    {n:"الرويضات", t:"الشقران", q:"الرويضات حائل"},
+    {n:"الهبيرية", t:"الهبارية", q:"الهبيرية حائل"},
+    {n:"العمودة الجنوبية", t:"النحايتة", q:"العمودة الجنوبية حائل"},
+    {n:"العمودة الشمالية", t:"المراوين", q:"العمودة الشمالية حائل"},
+    {n:"سامودة", t:"البدارين", q:"سامودة حائل"}
+  ]}
+];
+
+var activeZone = 'all';
+var searchTerm = '';
+
+var iconU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+var iconE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+
+function mapsUrl(q) { return 'https://www.google.com/maps/search/' + encodeURIComponent(q); }
+
+function render() {
+  var content = document.getElementById('content');
+  content.innerHTML = '';
+  var total = 0;
+  for (var i = 0; i < data.length; i++) {
+    var zone = data[i];
+    if (activeZone !== 'all' && zone.zone !== activeZone) continue;
+    var s = searchTerm;
+    var filtered = zone.locations.filter(function(l) { return !s || l.n.indexOf(s) >= 0 || l.t.indexOf(s) >= 0; });
+    if (!filtered.length) continue;
+    total += filtered.length;
+    var zh = document.createElement('div');
+    zh.className = 'zone-header';
+    zh.innerHTML = '&#128205; ' + zone.label + ' <span class="count-badge">' + filtered.length + '</span><span class="zdist">&#128739;&#65039; ' + zone.dist + '</span>';
+    content.appendChild(zh);
+    var grid = document.createElement('div');
+    grid.className = 'grid';
+    for (var j = 0; j < filtered.length; j++) {
+      var loc = filtered[j];
+      var a = document.createElement('div');
+      a.className = 'loc-card';
+      a.style.cursor = 'pointer';
+      (function(l){ a.onclick = function(){ openMap(l.n, l.q, l.t||''); }; })(loc);
+      a.innerHTML = '<div class="loc-name">' + loc.n + iconE + '</div>' +
+        (loc.t ? '<div class="loc-tribe">' + iconU + loc.t + '</div>' : '<div class="loc-tribe" style="color:#ddd">—</div>');
+      grid.appendChild(a);
+    }
+    content.appendChild(grid);
+  }
+  if (!total) content.innerHTML = '<div class="no-results">&#128533; لا توجد نتائج</div>';
+}
+
+document.getElementById('search').addEventListener('input', function(e) { searchTerm = e.target.value.trim(); render(); });
+var btns = document.querySelectorAll('.filter-btn');
+for (var k = 0; k < btns.length; k++) {
+  btns[k].addEventListener('click', function() {
+    for (var x = 0; x < btns.length; x++) btns[x].classList.remove('active');
+    this.classList.add('active');
+    activeZone = this.getAttribute('data-zone');
+    render();
+  });
+}
+render();
+</script>
+</body>
+</html>
+
+<!-- ========== قسم تصنيف قبائل حرب ========== -->
+<style>
+.t-wrap{max-width:900px;margin:2rem auto 0;padding:0 1rem 3rem}
+.t-hero{background:linear-gradient(135deg,#2C1A08 0%,#6B3A0F 50%,#A0610F 100%);padding:1.8rem 1.5rem;text-align:center;border-radius:14px;margin-bottom:1.2rem;position:relative;overflow:hidden}
+.t-hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.02) 0px,rgba(255,255,255,0.02) 1px,transparent 1px,transparent 35px)}
+.t-hero h2{font-size:22px;font-weight:600;color:#F5D49A;margin-bottom:5px;position:relative}
+.t-hero p{font-size:12px;color:rgba(245,212,154,0.75);position:relative}
+.t-stats{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;position:relative}
+.t-stat{background:rgba(160,97,15,0.3);border:1px solid rgba(160,97,15,0.6);border-radius:20px;padding:4px 14px;font-size:12px;color:#F5D49A}
+.t-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.t-select{flex:1;min-width:200px;padding:10px 14px;font-size:14px;border-radius:10px;border:1px solid #d0d0d0;background:#fff;color:#1a1a1a;outline:none;font-family:inherit;cursor:pointer;transition:border-color .2s}
+.t-select:focus{border-color:#A0610F}
+.t-search{flex:1;min-width:180px;padding:10px 14px;font-size:14px;border-radius:10px;border:1px solid #d0d0d0;background:#fff;color:#1a1a1a;outline:none;font-family:inherit;transition:border-color .2s}
+.t-search:focus{border-color:#A0610F}
+.t-header{background:#fff;border-right:4px solid #A0610F;border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:13px;font-weight:600;color:#5C3A0A;box-shadow:0 1px 3px rgba(0,0,0,0.06);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.t-count{background:#FDF0DC;color:#6B3A0F;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:400}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-bottom:10px}
+.t-card{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:11px 13px;cursor:pointer;text-decoration:none;display:block;transition:all .15s;color:inherit}
+.t-card:hover{border-color:#A0610F;background:#FDF6EC;transform:translateY(-1px);box-shadow:0 3px 8px rgba(160,97,15,0.12)}
+.t-name{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.t-name svg{width:12px;height:12px;color:#A0610F;flex-shrink:0}
+.t-tribe-tag{font-size:11px;color:#A0610F;background:#FDF0DC;border-radius:8px;padding:2px 7px;display:inline-block;margin-top:3px}
+.t-empty{text-align:center;padding:2.5rem;color:#888;font-size:14px}
+.t-section-sep{height:2px;background:linear-gradient(to left,transparent,#d0a060,transparent);margin:2rem 0}
+</style>
+
+<div class="t-section-sep"></div>
+<div class="t-wrap">
+  <div class="t-hero">
+    <div style="font-size:36px;margin-bottom:8px;position:relative">🏹</div>
+    <h2>تصنيف مناطق قبيلة حرب</h2>
+    <p>اختر الفرع من القائمة لعرض مناطقه — اضغط على أي منطقة لفتحها في Google Maps</p>
+    <div class="t-stats">
+      <div class="t-stat">⚔️ 34 فرعاً</div>
+      <div class="t-stat">📍 +300 موقع مصنف</div>
+      <div class="t-stat">🗺️ مناطق متعددة</div>
+    </div>
+  </div>
+
+  <div class="t-controls">
+    <select class="t-select" id="tribeSelect">
+      <option value="">— اختر الفرع / القبيلة —</option>
+    </select>
+    <input class="t-search" id="tribeSearch" type="text" placeholder="بحث في مناطق الفرع...">
+  </div>
+
+  <div id="tribeResult"><div class="t-empty">👆 اختر فرعاً من القائمة أعلاه لعرض مناطقه</div></div>
+</div>
+
+<script>
+var tribesData = {
+  "ولد سليم (السليمي)":[
+    {n:"إمباري",q:"امباري"},{n:"بدع جاوان",q:"بدع جاوان"},{n:"البعايث",q:"البعايث"},
+    {n:"الثمامية",q:"الثمامية"},{n:"الجابرية",q:"الجابرية"},{n:"الحاجر",q:"الحاجر"},
+    {n:"حريد",q:"حريد"},{n:"الحمودية",q:"الحمودية"},{n:"ذوقان الركايا",q:"ذوقان الركايا"},
+    {n:"الرفايع",q:"الرفايع"},{n:"روضة العبل",q:"روضة العبل"},{n:"الزغيبية",q:"الزغيبية"},
+    {n:"ساق",q:"ساق"},{n:"السمار",q:"السمار"},{n:"سميرا",q:"سميرا"},
+    {n:"الطرفاوي",q:"الطرفاوي"},{n:"العجاجة",q:"العجاجة"},{n:"عمائر العقاب",q:"عماير العقاب"},
+    {n:"الغانمية",q:"الغانمية"},{n:"القرين",q:"القرين"},{n:"القعساء",q:"القعساء"},
+    {n:"كتيفة",q:"كتيفة"},{n:"المحلاني",q:"المحلاني"},{n:"المحواء",q:"المحواء"},
+    {n:"مران",q:"مران"},{n:"مشاش بن جازي",q:"مشاش بن جازي"},{n:"مشاش جاوان",q:"مشاش جاوان"},
+    {n:"وتدة",q:"وتدة"},{n:"وسيط",q:"وسيط"}
+  ],
+  "بني عمرو":[
+    {n:"أبو نخلة",q:"ابو نخلة"},{n:"الاحمدية",q:"الاحمدية"},{n:"الاسامر",q:"الاسامر"},
+    {n:"البتراء",q:"البتراء"},{n:"البديعة",q:"البديعة"},{n:"البرزة",q:"البرزة"},
+    {n:"البصيري",q:"البصيري"},{n:"البعجا",q:"البعجا"},{n:"ثادج",q:"ثادج"},
+    {n:"ثويدج",q:"ثويدج"},{n:"الجموم",q:"الجموم"},{n:"حزرة",q:"حزرة"},
+    {n:"الحميمة",q:"الحميمة"},{n:"الحناكية",q:"الحناكية"},{n:"الذيبية",q:"الذيبية"},
+    {n:"رفايع الحميمة",q:"رفايع الحميمة"},{n:"الزعفرانة",q:"الزعفرانة"},
+    {n:"الشامية",q:"الشامية"},{n:"الشبيكية",q:"الشبيكية"},{n:"شعيب الدارة",q:"شعيب الدارة"},
+    {n:"الشقرة",q:"الشقرة"},{n:"صبحا التيس",q:"صبحا"},{n:"الصليبي",q:"الصليبي"},
+    {n:"الصويتية",q:"الصويتية"},{n:"عطا",q:"عطا"},{n:"عطي",q:"عطي"},
+    {n:"الغريض",q:"الغريض"},{n:"الغفية",q:"الغفية"},{n:"الغيدانية",q:"الغيدانية"},
+    {n:"القيصومة",q:"القيصومة"},{n:"اللغفية",q:"اللغفية"},
+    {n:"مشاش الطرفاوي",q:"مشاش الطرفاوي"},{n:"مضيفير",q:"مضيفير"},
+    {n:"المرية",q:"المرية"},{n:"مطربة",q:"مطربة"},{n:"مهدومة",q:"مهدومة"},
+    {n:"الميسرية",q:"الميسرية"},{n:"نبيها",q:"نبيها"},{n:"الهمجة",q:"الهمجة"}
+  ],
+  "عوف":[
+    {n:"أبيار الماشي",q:"ابيار الماشي"},{n:"بلودة",q:"بلودة"},{n:"الجموم",q:"الجموم"},
+    {n:"خثارق",q:"خثارق"},{n:"خلص",q:"خلص"},{n:"ديم",q:"ديم"},
+    {n:"الكريزية",q:"الكريزية"},{n:"الفراشة",q:"الفراشة"},{n:"القاحة",q:"القاحة"},
+    {n:"مشاش ركيان",q:"مشاش ركيان"},{n:"النخيل",q:"النخيل"},{n:"النقيعة",q:"النقيعة"},
+    {n:"الهميلية",q:"الهميلية"},{n:"الهندية",q:"الهندية"},{n:"اليتمة",q:"اليتمة"},
+    {n:"السديرة",q:"السديرة"},{n:"السيح",q:"السيح"},{n:"الصمعورية",q:"الصمعورية"},
+    {n:"صبحا بجاد",q:"صبحا"},{n:"صميعر",q:"صميعر"},{n:"الصويدرة",q:"الصويدرة"},
+    {n:"عقلة الصيفي",q:"عقلة الصيفي"},{n:"هرمة",q:"هرمة"},{n:"الحناكية",q:"الحناكية"}
+  ],
+  "مخلف (مسروح)":[
+    {n:"الاكحل",q:"الاكحل"},{n:"البدايع",q:"البدايع"},{n:"جبيرة",q:"جبيرة"},
+    {n:"الجفن",q:"الجفن"},{n:"خضرة",q:"خضرة"},{n:"عريفجان",q:"عريفجان"},
+    {n:"العزيز",q:"العزيز"},{n:"العيثمة",q:"العيثمة"},{n:"الطرفاوي",q:"الطرفاوي"},
+    {n:"الطوال",q:"الطوال"},{n:"النحيتية",q:"النحيتية"},{n:"القليب",q:"القليب"},
+    {n:"المحفر",q:"المحفر"},{n:"الحناكية",q:"الحناكية"}
+  ],
+  "الطرسان (بني عمرو)":[
+    {n:"البتراء",q:"البتراء"},{n:"الداث",q:"الداث"},{n:"دوبح",q:"دوبح"},
+    {n:"روضة قرادان",q:"روضة قرادان"},{n:"الشنانة",q:"الشنانة"},
+    {n:"العوشزي",q:"العوشزي"},{n:"قريطة",q:"قريطة"},{n:"نبيها",q:"نبيها"}
+  ],
+  "الحنانية":[
+    {n:"الحجازية",q:"الحجازية"},{n:"الحيسونية",q:"الحيسونية"},{n:"الدليمية",q:"الدليمية"},
+    {n:"الديماسة",q:"الديماسة"},{n:"دريمحة",q:"دريمحة"},{n:"الرفايع",q:"الرفايع"},
+    {n:"الصفران",q:"الصفران"},{n:"عقيلة غسل",q:"عقيلة غسل"},{n:"القعساء",q:"القعساء"}
+  ],
+  "البدارين":[
+    {n:"بقيعاء اللهب الجنوبية",q:"بقيعاء اللهب الجنوبية"},{n:"بلغة",q:"بلغة"},
+    {n:"الحشيوة",q:"الحشيوة"},{n:"الخطيم",q:"الخطيم"},{n:"الدوحة",q:"الدوحة"},
+    {n:"الزهيرية",q:"الزهيرية"},{n:"ساموده",q:"ساموده"},
+    {n:"الصليبي",q:"الصليبي"},{n:"الماوية",q:"الماوية"},{n:"محيوه",q:"محيوه"},
+    {n:"النفازي",q:"النفازي"}
+  ],
+  "الفردة (الفريدي)":[
+    {n:"الترمس",q:"الترمس"},{n:"خصيبة",q:"خصيبة"},{n:"ضيدة",q:"ضيدة"},
+    {n:"طبقان",q:"طبقان"},{n:"طراق المخرم",q:"طراق المخرم"},{n:"طلحة",q:"طلحة"},
+    {n:"كبد",q:"كبد"},{n:"المخرم",q:"المخرم"},{n:"النقرة",q:"النقرة"},
+    {n:"الهميج",q:"الهميج"},{n:"القوارة",q:"القوارة"}
+  ],
+  "الحوازم":[
+    {n:"الآب",q:"الآب"},{n:"أم ذيان",q:"ام ذيان"},{n:"خرص",q:"خرص"},
+    {n:"الحمراء",q:"الحمراء"},{n:"طاشا",q:"طاشا"},{n:"القرفي",q:"القرفي"},
+    {n:"المسيجيد",q:"المسيجيد"}
+  ],
+  "بشر":[
+    {n:"بحرة",q:"بحرة"},{n:"الجموم",q:"الجموم"},{n:"الحصينية",q:"الحصينية"},
+    {n:"حدا",q:"حدا"},{n:"خليص",q:"خليص"},{n:"صعبر",q:"صعبر"},
+    {n:"عسفان",q:"عسفان"},{n:"فيده",q:"فيده"},{n:"قديد",q:"قديد"},
+    {n:"هدى الشام",q:"هدى الشام"}
+  ],
+  "معبد":[
+    {n:"بحرة",q:"بحرة"},{n:"الجموم",q:"الجموم"},{n:"حدا",q:"حدا"},
+    {n:"خليص",q:"خليص"},{n:"عسفان",q:"عسفان"},{n:"فيده",q:"فيده"},
+    {n:"قديد",q:"قديد"},{n:"هدى الشام",q:"هدى الشام"},{n:"مدركة",q:"مدركة"}
+  ],
+  "السحمان (عوف)":[
+    {n:"دثير",q:"دثير"},{n:"السيح",q:"السيح"},{n:"صبحا بجاد",q:"صبحا"},
+    {n:"الصويدرة",q:"الصويدرة"},{n:"العثية",q:"العثية"},{n:"العميرة",q:"العميرة"},
+    {n:"هرمة",q:"هرمة"}
+  ],
+  "مزينة":[
+    {n:"أم العراد",q:"ام العراد"},{n:"الثابتية",q:"الثابتية"},{n:"الحجراء",q:"الحجراء"},
+    {n:"الحجرة",q:"الحجرة"},{n:"العامودة الشمالية",q:"العامودة الشمالية"},
+    {n:"عقب",q:"عقب"},{n:"الفيضة",q:"الفيضة"},
+    {n:"الغيمار",q:"الغيمار"},{n:"النومانية",q:"النومانية"},{n:"وعلة",q:"وعلة"},
+    {n:"شويمان",q:"شويمان"}
+  ],
+  "بني علي":[
+    {n:"البعيثة",q:"البعيثة"},{n:"طراق قبة",q:"طراق قبة"},
+    {n:"عرجاء",q:"عرجاء"},{n:"قبة",q:"قبة"}
+  ],
+  "الأحامدة (بني سالم)":[
+    {n:"أبو قرن",q:"ابو قرن"},{n:"الارطاوي",q:"الارطاوي"},{n:"رهبة",q:"رهبة"},
+    {n:"فيضة كحلة",q:"فيضة كحلة"},{n:"كحلة",q:"كحلة"},
+    {n:"كحيلة",q:"كحيلة"},{n:"المطيوي",q:"المطيوي"},{n:"النجيل",q:"النجيل"}
+  ],
+  "ولد محمد":[
+    {n:"الأبواء",q:"الابواء"},{n:"الجفر",q:"الجفر"},{n:"عقلة الصيفي",q:"عقلة الصيفي"},
+    {n:"الفقرة",q:"الفقرة"},{n:"النجبة",q:"النجبة"},{n:"المندسة",q:"المندسة"}
+  ],
+  "الصواعد (عوف)":[
+    {n:"الحرة",q:"الحرة"},{n:"العشيرة",q:"العشيرة"},{n:"غراب",q:"غراب"},
+    {n:"الفراشة",q:"الفراشة"},{n:"الملحة",q:"الملحة"},{n:"ميطان",q:"ميطان"}
+  ],
+  "المعابيد (بني عمرو)":[
+    {n:"أبو حليفاء",q:"ابو حليفاء"},{n:"أم الجرم",q:"ام الجرم"},{n:"البرزة",q:"البرزة"},
+    {n:"الجذع",q:"الجذع"},{n:"حشاش",q:"حشاش"},{n:"حفرة",q:"حفرة"},
+    {n:"الدف",q:"الدف"},{n:"سبلا",q:"سبلا"},{n:"النخيل",q:"النخيل"}
+  ],
+  "زبيد":[
+    {n:"أبو مراغ",q:"ابو مراغ"},{n:"الحجازية",q:"الحجازية"},
+    {n:"حجر",q:"حجر"},{n:"خميس حرب",q:"خميس حرب"},{n:"رابغ",q:"رابغ"},
+    {n:"قرما",q:"قرما"},{n:"المظيلف",q:"المظيلف"}
+  ],
+  "النحايتة":[
+    {n:"الأبيتر",q:"الابيتر"},{n:"العامودة الجنوبية",q:"العامودة الجنوبية"},
+    {n:"الفوارة",q:"الفوارة"},{n:"مراغان",q:"مراغان"},{n:"مرغان",q:"مرغان"}
+  ],
+  "الخضران (بني عمرو)":[
+    {n:"أم أرطا",q:"ام ارطا"},{n:"الحنينية",q:"الحنينية"},
+    {n:"خضراء",q:"خضراء"},{n:"مضيفير",q:"مضيفير"}
+  ],
+  "البشارية (مزينة)":[
+    {n:"الاشيعل",q:"الاشيعل"},{n:"الثابتية",q:"الثابتية"},
+    {n:"بقيعاء أصبع الشمالية",q:"بقيعاء اصبع الشمالية"},
+    {n:"العرفجية",q:"العرفجية"},{n:"الفويلق",q:"الفويلق"},{n:"الحملية",q:"الحملية"}
+  ],
+  "البيضان (بني عمرو)":[
+    {n:"الاسامر",q:"الاسامر"},{n:"الافيهد",q:"الافيهد"},
+    {n:"ثادج",q:"ثادج"},{n:"ثويدج",q:"ثويدج"},{n:"النزة",q:"النزة"},{n:"عطي",q:"عطي"}
+  ],
+  "الهوامل (مزينة / بني سالم)":[
+    {n:"الجرثمي",q:"الجرثمي"},{n:"الجرير",q:"الجرير"},
+    {n:"الحجرة",q:"الحجرة"},{n:"الصليبية",q:"الصليبية"},{n:"النومانية",q:"النومانية"}
+  ],
+  "الحجلة":[
+    {n:"الصدارة",q:"الصدارة"},{n:"ضبوعة",q:"ضبوعة"},{n:"عشاش",q:"عشاش"},
+    {n:"العفرة",q:"العفرة"},{n:"المويردة",q:"المويردة"},{n:"الميراد",q:"الميراد"},
+    {n:"سويقة",q:"سويقة"}
+  ],
+  "الرحلة":[
+    {n:"الروحاء",q:"الروحاء"},{n:"الصدارة",q:"الصدارة"},
+    {n:"الفريش",q:"الفريش"},{n:"المسيجيد",q:"المسيجيد"}
+  ],
+  "الذوبة / الزغيبات":[
+    {n:"البعجا",q:"البعجا"},{n:"الخشيبي",q:"الخشيبي"},
+    {n:"الشبيكية",q:"الشبيكية"},{n:"عطا",q:"عطا"},{n:"المليليح",q:"المليليح"}
+  ],
+  "الجوابر (بني عمرو)":[
+    {n:"الحجرية",q:"الحجرية"},{n:"حزرة",q:"حزرة"}
+  ],
+  "الصبوح":[
+    {n:"الرايس",q:"الرايس"},{n:"الواسطة",q:"الواسطة"}
+  ],
+  "الحصنان":[
+    {n:"دهيما",q:"دهيما"},{n:"رفايع الذيبية",q:"رفايع الذيبية"},
+    {n:"شعيب الحمر",q:"شعيب الحمر"},{n:"عبلا",q:"عبلا"},{n:"السليل",q:"السليل"}
+  ],
+  "البلادية":[
+    {n:"تمايا",q:"تمايا"},{n:"الحامضة",q:"الحامضة"},
+    {n:"الحكاك",q:"الحكاك"},{n:"مغينية",q:"مغينية"},{n:"النويبع",q:"النويبع"}
+  ],
+  "الشقران":[
+    {n:"الرويضات",q:"الرويضات"},{n:"الشقران",q:"الشقران"}
+  ],
+  "الوهوب":[
+    {n:"خب النقع",q:"خب النقع"},{n:"العاقر",q:"العاقر"},{n:"الزبيرة",q:"الزبيرة"}
+  ],
+  "البلايجة":[
+    {n:"الدحلة",q:"الدحلة"},{n:"الساهبة",q:"الساهبة"}
+  ],
+  "المعامرة (بني عمرو)":[
+    {n:"الغريض",q:"الغريض"},{n:"مشاش الطرفاوي",q:"مشاش الطرفاوي"},{n:"ساموده",q:"ساموده"}
+  ],
+  "السهلية (عوف)":[
+    {n:"الرفايع",q:"الرفايع"},{n:"النقيعة",q:"النقيعة"},
+    {n:"الهميلية",q:"الهميلية"},{n:"اليتمة",q:"اليتمة"}
+  ],
+  "التراجمة (عوف)":[
+    {n:"خلص",q:"خلص"}
+  ],
+  "الروثان (بني عمرو)":[
+    {n:"الخرماء",q:"الخرماء"},{n:"المرية",q:"المرية"}
+  ],
+  "الغيادين (بني عمرو)":[
+    {n:"الاحمدية",q:"الاحمدية"},{n:"الغيدانية",q:"الغيدانية"},{n:"طلابات",q:"طلابات"}
+  ],
+  "الشوامون (بني عمرو)":[
+    {n:"الشقرة",q:"الشقرة"},{n:"غراب",q:"غراب"}
+  ],
+  "العريمات (مزينة / بني سالم)":[
+    {n:"الجرثمي",q:"الجرثمي"},{n:"مشاش جرود",q:"مشاش جرود"},{n:"النومانية",q:"النومانية"}
+  ]
+};
+
+var iconExt2='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+var tSel=document.getElementById('tribeSelect');
+var tSearch=document.getElementById('tribeSearch');
+var tResult=document.getElementById('tribeResult');
+
+Object.keys(tribesData).forEach(function(tribe){
+  var opt=document.createElement('option');
+  opt.value=tribe;
+  opt.textContent=tribe+' ('+tribesData[tribe].length+' منطقة)';
+  tSel.appendChild(opt);
+});
+
+function renderTribes(){
+  var selected=tSel.value;
+  var srch=tSearch.value.trim();
+  tResult.innerHTML='';
+  if(!selected){
+    tResult.innerHTML='<div class="t-empty">👆 اختر فرعاً من القائمة أعلاه لعرض مناطقه</div>';
+    return;
+  }
+  var locs=tribesData[selected]||[];
+  var filtered=srch?locs.filter(function(l){return l.n.indexOf(srch)>=0;}):locs;
+  if(!filtered.length){
+    tResult.innerHTML='<div class="t-empty">لا توجد نتائج</div>';
+    return;
+  }
+  var hdr=document.createElement('div');
+  hdr.className='t-header';
+  hdr.innerHTML='🏹 '+selected+' <span class="t-count">'+filtered.length+' منطقة</span>';
+  tResult.appendChild(hdr);
+  var grid=document.createElement('div');
+  grid.className='t-grid';
+  filtered.forEach(function(loc){
+    var a=document.createElement('div');
+    a.className='t-card';
+    a.style.cursor='pointer';
+    (function(l,s){ a.onclick=function(){ openMap(l.n,l.q,s); }; })(loc,selected);
+    a.innerHTML='<div class="t-name">'+loc.n+iconExt2+'</div><span class="t-tribe-tag">'+selected+'</span>';
+    grid.appendChild(a);
+  });
+  tResult.appendChild(grid);
+}
+
+tSel.addEventListener('change',renderTribes);
+tSearch.addEventListener('input',renderTribes);
+</script>
+
+<!-- ========== قسم جهينة ========== -->
+<style>
+.j-wrap{max-width:900px;margin:2rem auto 0;padding:0 1rem 3rem}
+.j-hero{background:linear-gradient(135deg,#0A2540 0%,#1A4A7A 50%,#1E6BAD 100%);padding:1.8rem 1.5rem;text-align:center;border-radius:14px;margin-bottom:1.2rem;position:relative;overflow:hidden}
+.j-hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.02) 0px,rgba(255,255,255,0.02) 1px,transparent 1px,transparent 35px)}
+.j-hero h2{font-size:22px;font-weight:600;color:#A8D8F0;margin-bottom:5px;position:relative}
+.j-hero p{font-size:12px;color:rgba(168,216,240,0.75);position:relative}
+.j-stats{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;position:relative}
+.j-stat{background:rgba(30,107,173,0.35);border:1px solid rgba(30,107,173,0.7);border-radius:20px;padding:4px 14px;font-size:12px;color:#A8D8F0}
+.j-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.j-select{flex:1;min-width:200px;padding:10px 14px;font-size:14px;border-radius:10px;border:1px solid #d0d0d0;background:#fff;color:#1a1a1a;outline:none;font-family:inherit;cursor:pointer;transition:border-color .2s}
+.j-select:focus{border-color:#1E6BAD}
+.j-search{flex:1;min-width:180px;padding:10px 14px;font-size:14px;border-radius:10px;border:1px solid #d0d0d0;background:#fff;color:#1a1a1a;outline:none;font-family:inherit;transition:border-color .2s}
+.j-search:focus{border-color:#1E6BAD}
+.j-header{background:#fff;border-right:4px solid #1E6BAD;border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:13px;font-weight:600;color:#0A2540;box-shadow:0 1px 3px rgba(0,0,0,0.06);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.j-count{background:#DDEEF9;color:#0A2540;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:400}
+.j-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-bottom:10px}
+.j-card{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:11px 13px;cursor:pointer;text-decoration:none;display:block;transition:all .15s;color:inherit}
+.j-card:hover{border-color:#1E6BAD;background:#EBF5FC;transform:translateY(-1px);box-shadow:0 3px 8px rgba(30,107,173,0.12)}
+.j-name{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.j-name svg{width:12px;height:12px;color:#1E6BAD;flex-shrink:0}
+.j-tribe-tag{font-size:11px;color:#1E6BAD;background:#DDEEF9;border-radius:8px;padding:2px 7px;display:inline-block;margin-top:3px}
+.j-empty{text-align:center;padding:2.5rem;color:#888;font-size:14px}
+.j-section-sep{height:2px;background:linear-gradient(to left,transparent,#6aaed6,transparent);margin:2rem 0}
+</style>
+
+<div class="j-section-sep"></div>
+<div class="j-wrap">
+  <div class="j-hero">
+    <div style="font-size:36px;margin-bottom:8px;position:relative">⚓</div>
+    <h2>تصنيف مناطق قبيلة جهينة</h2>
+    <p>اختر المنطقة أو الفرع لعرض القرى والمواقع — اضغط لفتح Google Maps</p>
+    <div class="j-stats">
+      <div class="j-stat">🏘️ 4 مناطق رئيسية</div>
+      <div class="j-stat">📍 +30 موقع مصنف</div>
+      <div class="j-stat">👥 فروع متعددة</div>
+    </div>
+  </div>
+
+  <div class="j-controls">
+    <select class="j-select" id="jSelect">
+      <option value="">— اختر المنطقة / الفرع —</option>
+    </select>
+    <input class="j-search" id="jSearch" type="text" placeholder="بحث في مناطق جهينة...">
+  </div>
+
+  <div id="jResult"><div class="j-empty">👆 اختر منطقة أو فرعاً لعرض مواقعه</div></div>
+</div>
+
+<script>
+var jData = {
+  "ينبع البحر (رفاعة وجهينة)":[
+    {n:"ينبع البحر",q:"ينبع البحر",t:"رفاعة وجهينة — المنطقة الرئيسية"}
+  ],
+  "ينبع النخل — بني إبراهيم":[
+    {n:"الجابرية",q:"الجابرية ينبع النخل",t:"خليط — أكثرهم ذبيان"},
+    {n:"السويق",q:"السويق ينبع النخل",t:"بني إبراهيم والحصينات وذبيان"},
+    {n:"خيف حسين",q:"خيف حسين ينبع النخل",t:"المشادقة والزهيرات والعرافين وبني كلب والعميشات"},
+    {n:"بواط",q:"بواط ينبع النخل",t:"المحاتيت من ذبيان"},
+    {n:"الهيم",q:"الهيم ينبع النخل",t:"المحاتيت من ذبيان وبني كلب وعروة"},
+    {n:"عباثر",q:"عباثر ينبع النخل",t:"العميشات من ذبيان"},
+    {n:"رضوى",q:"رضوى ينبع النخل",t:"المشاعلة"},
+    {n:"العشيش",q:"العشيش ينبع النخل",t:"المشاعلة"},
+    {n:"الفرعة",q:"الفرعة ينبع النخل",t:"ذبيان"},
+    {n:"الفقعلي",q:"الفقعلي ينبع النخل",t:"خليط — أكثرهم ذبيان"},
+    {n:"البثنة",q:"البثنة ينبع النخل",t:"المصالح من ذبيان"},
+    {n:"عدان",q:"عدان ينبع النخل",t:"ذبيان وحبيش وسنان"},
+    {n:"رخو",q:"رخو ينبع النخل",t:"الشظفة"}
+  ],
+  "ينبع النخل — ذبيان":[
+    {n:"الجابرية",q:"الجابرية ينبع النخل",t:"أكثرهم ذبيان"},
+    {n:"الفرعة",q:"الفرعة ينبع النخل",t:"ذبيان"},
+    {n:"الفقعلي",q:"الفقعلي ينبع النخل",t:"أكثرهم ذبيان"},
+    {n:"بواط",q:"بواط ينبع النخل",t:"المحاتيت من ذبيان"},
+    {n:"الهيم",q:"الهيم ينبع النخل",t:"المحاتيت من ذبيان"},
+    {n:"عباثر",q:"عباثر ينبع النخل",t:"العميشات من ذبيان"},
+    {n:"البثنة",q:"البثنة ينبع النخل",t:"المصالح من ذبيان"},
+    {n:"عدان",q:"عدان ينبع النخل",t:"ذبيان وحبيش وسنان"},
+    {n:"خيف حسين",q:"خيف حسين ينبع النخل",t:"العميشات وبني كلب من ذبيان"}
+  ],
+  "العيص — عنمة":[
+    {n:"العيص",q:"العيص",t:"عنمة — المنطقة الرئيسية"},
+    {n:"القراصة",q:"القراصة العيص",t:"الحوافظة من عنمة"},
+    {n:"ترعة",q:"ترعة العيص",t:"عروة والزوايدة والعوامرة"},
+    {n:"المربع",q:"المربع العيص",t:"العرف والمراوين"},
+    {n:"المرامية",q:"المرامية العيص",t:"المراوين"},
+    {n:"المثلث",q:"المثلث العيص",t:"الموالبة والمراوين"},
+    {n:"الفرع",q:"الفرع العيص",t:"العنينات"},
+    {n:"أبو حرامل",q:"ابو حرامل العيص",t:"الحشاكل"},
+    {n:"أميرة",q:"اميرة العيص",t:"الدبسة"},
+    {n:"الزبائر",q:"الزبائر العيص",t:"الزوايدة"},
+    {n:"البديع",q:"البديع العيص",t:"سنان"},
+    {n:"السليلة",q:"السليلة العيص",t:"القضاة"},
+    {n:"المليليح",q:"المليليح العيص",t:"عروة"},
+    {n:"شجوى",q:"شجوى العيص",t:"عروة"}
+  ],
+  "أملج — جهينة":[
+    {n:"أملج",q:"أملج",t:"جهينة — المنطقة الرئيسية"},
+    {n:"الرويضات",q:"الرويضات أملج",t:"حجور"},
+    {n:"الشبحة",q:"الشبحة أملج",t:"سنان وحبيش"},
+    {n:"السهلة",q:"السهلة أملج",t:"جهينة"}
+  ],
+  "الكل — جميع مناطق جهينة":[
+    {n:"ينبع البحر",q:"ينبع البحر",t:"رفاعة وجهينة"},
+    {n:"الجابرية",q:"الجابرية ينبع النخل",t:"خليط — أكثرهم ذبيان"},
+    {n:"السويق",q:"السويق ينبع النخل",t:"بني إبراهيم والحصينات وذبيان"},
+    {n:"خيف حسين",q:"خيف حسين ينبع النخل",t:"المشادقة والزهيرات والعرافين"},
+    {n:"بواط",q:"بواط ينبع النخل",t:"المحاتيت من ذبيان"},
+    {n:"الهيم",q:"الهيم ينبع النخل",t:"المحاتيت وبني كلب وعروة"},
+    {n:"عباثر",q:"عباثر ينبع النخل",t:"العميشات من ذبيان"},
+    {n:"رضوى",q:"رضوى ينبع النخل",t:"المشاعلة"},
+    {n:"العشيش",q:"العشيش ينبع النخل",t:"المشاعلة"},
+    {n:"الفرعة",q:"الفرعة ينبع النخل",t:"ذبيان"},
+    {n:"الفقعلي",q:"الفقعلي ينبع النخل",t:"خليط — أكثرهم ذبيان"},
+    {n:"البثنة",q:"البثنة ينبع النخل",t:"المصالح من ذبيان"},
+    {n:"عدان",q:"عدان ينبع النخل",t:"ذبيان وحبيش وسنان"},
+    {n:"رخو",q:"رخو ينبع النخل",t:"الشظفة"},
+    {n:"العيص",q:"العيص",t:"عنمة"},
+    {n:"القراصة",q:"القراصة العيص",t:"الحوافظة من عنمة"},
+    {n:"ترعة",q:"ترعة العيص",t:"عروة والزوايدة والعوامرة"},
+    {n:"المربع",q:"المربع العيص",t:"العرف والمراوين"},
+    {n:"المرامية",q:"المرامية العيص",t:"المراوين"},
+    {n:"المثلث",q:"المثلث العيص",t:"الموالبة والمراوين"},
+    {n:"الفرع",q:"الفرع العيص",t:"العنينات"},
+    {n:"أبو حرامل",q:"ابو حرامل العيص",t:"الحشاكل"},
+    {n:"أميرة",q:"اميرة العيص",t:"الدبسة"},
+    {n:"الزبائر",q:"الزبائر العيص",t:"الزوايدة"},
+    {n:"البديع",q:"البديع العيص",t:"سنان"},
+    {n:"السليلة",q:"السليلة العيص",t:"القضاة"},
+    {n:"المليليح",q:"المليليح العيص",t:"عروة"},
+    {n:"شجوى",q:"شجوى العيص",t:"عروة"},
+    {n:"أملج",q:"أملج",t:"جهينة"},
+    {n:"الرويضات",q:"الرويضات أملج",t:"حجور"},
+    {n:"الشبحة",q:"الشبحة أملج",t:"سنان وحبيش"},
+    {n:"السهلة",q:"السهلة أملج",t:"جهينة"}
+  ]
+};
+
+var iconExt3='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+var jSel=document.getElementById('jSelect');
+var jSearch=document.getElementById('jSearch');
+var jResult=document.getElementById('jResult');
+
+Object.keys(jData).forEach(function(key){
+  var opt=document.createElement('option');
+  opt.value=key;
+  opt.textContent=key+' ('+jData[key].length+' موقع)';
+  jSel.appendChild(opt);
+});
+
+function renderJ(){
+  var selected=jSel.value;
+  var srch=jSearch.value.trim();
+  jResult.innerHTML='';
+  if(!selected){
+    jResult.innerHTML='<div class="j-empty">👆 اختر منطقة أو فرعاً لعرض مواقعه</div>';
+    return;
+  }
+  var locs=jData[selected]||[];
+  var filtered=srch?locs.filter(function(l){return l.n.indexOf(srch)>=0||l.t.indexOf(srch)>=0;}):locs;
+  if(!filtered.length){
+    jResult.innerHTML='<div class="j-empty">لا توجد نتائج</div>';
+    return;
+  }
+  var hdr=document.createElement('div');
+  hdr.className='j-header';
+  hdr.innerHTML='⚓ '+selected+' <span class="j-count">'+filtered.length+' موقع</span>';
+  jResult.appendChild(hdr);
+  var grid=document.createElement('div');
+  grid.className='j-grid';
+  filtered.forEach(function(loc){
+    var a=document.createElement('div');
+    a.className='j-card';
+    a.style.cursor='pointer';
+    (function(l){ a.onclick=function(){ openMap(l.n, l.q, l.t||''); }; })(loc);
+    a.innerHTML='<div class="j-name">'+loc.n+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><span class="j-tribe-tag">'+loc.t+'</span>';
+    grid.appendChild(a);
+  });
+  jResult.appendChild(grid);
+}
+
+jSel.addEventListener('change',renderJ);
+jSearch.addEventListener('input',renderJ);
+</script>
+
+<script>
+// إضافة بيانات جهينة التفصيلية
+var jData2 = {
+  "عروة (جهينة)":[
+    {n:"المليليح",q:"المليليح",t:"شمال غرب المدينة — 50 كم"},
+    {n:"بواط",q:"بواط",t:"بين المدينة وينبع"},
+    {n:"تيتد",q:"تيتد",t:"بالقرب من المليليح"},
+    {n:"البوير",q:"البوير",t:"شمال تيتد"},
+    {n:"شجوى",q:"شجوى",t:"شمال شرق البوير"},
+    {n:"ترعة",q:"ترعة",t:"شمال غرب شجوى"},
+    {n:"الأجرد",q:"الأجرد",t:"جبل — 90 كم شمال المدينة"},
+    {n:"الأشعر",q:"الأشعر",t:"جبل جهينة — شرق الأجرد"},
+    {n:"وادي رشاد",q:"وادي رشاد",t:"بين الأشعر والأجرد"},
+    {n:"جبل عنتر والمقرح",q:"جبل عنتر",t:"شمال البوير"},
+    {n:"العشيرة",q:"العشيرة",t:"ناحية الأجرد — الكليبات"}
+  ],
+  "ذبيان (جهينة)":[
+    {n:"بواط",q:"بواط",t:"بين المدينة وينبع"},
+    {n:"الأجرد",q:"الأجرد",t:"90 كم شمال المدينة"},
+    {n:"عدان والريان",q:"عدان",t:"ذبيان وغيرهم"},
+    {n:"الفقعلي",q:"الفقعلي",t:"العوامرة وذبيان"},
+    {n:"القرص",q:"القرص",t:"ذبيان والربيات"},
+    {n:"الفرعة",q:"الفرعة ينبع النخل",t:"خليط — مناطق زراعية"}
+  ],
+  "المراوين (جهينة)":[
+    {n:"المرامية",q:"المرامية",t:"أقصى الشمال الغربي"},
+    {n:"عنمة",q:"عنمة",t:"قرية المراوين"},
+    {n:"أميرة",q:"اميرة",t:"بجوار المرامية"},
+    {n:"العين",q:"العين",t:"المراوين وعنمة وسنان"},
+    {n:"المربع",q:"المربع",t:"جنوب السليلة"}
+  ],
+  "الزوايدة (جهينة)":[
+    {n:"البويرات",q:"البويرات",t:"شمال جبل عنتر — 50 كم"},
+    {n:"الزبائر",q:"الزبائر",t:"بمحاذاة وادي الحمض"}
+  ],
+  "القضاة (جهينة)":[
+    {n:"السليلة",q:"السليلة",t:"شمال شرق البويرات — 180 كم من المدينة"},
+    {n:"الزبائر",q:"الزبائر",t:"شمال غرب السليلة"}
+  ],
+  "الدبسة (جهينة)":[
+    {n:"أميرة",q:"اميرة",t:"الشمال الغربي من السليلة"},
+    {n:"عنمة",q:"عنمة",t:"أقصى الشمال الغربي"}
+  ],
+  "عنمة (جهينة)":[
+    {n:"عنمة",q:"عنمة",t:"قريتهم الأصلية"},
+    {n:"العين",q:"العين",t:"مع المراوين وسنان"},
+    {n:"القراصة",q:"القراصة العيص",t:"بين العيص والمربع"}
+  ],
+  "قوفة / العرف (جهينة)":[
+    {n:"المربع",q:"المربع",t:"جنوب السليلة — أغلبهم العرف"},
+    {n:"الفرع",q:"الفرع العيص",t:"منطقة زراعية — جلهم قوفة"}
+  ],
+  "الحوافظة (جهينة)":[
+    {n:"القراصة",q:"القراصة العيص",t:"بين العيص والمربع"}
+  ],
+  "المشاعلة (جهينة)":[
+    {n:"رضوى",q:"رضوى",t:"شمال ينبع النخل — جبلية"},
+    {n:"العشيش",q:"العشيش ينبع النخل",t:"ينبع النخل"}
+  ],
+  "سنان (جهينة)":[
+    {n:"الحرة شرق الشبحة",q:"الحرة الشبحة",t:"شرق الشبحة"},
+    {n:"العين",q:"العين",t:"مع المراوين وعنمة"},
+    {n:"الشبحة",q:"الشبحة",t:"مع حبيش والحجور"},
+    {n:"أملج",q:"أملج",t:"ساحل البحر الأحمر"}
+  ],
+  "حبيش (جهينة)":[
+    {n:"الشبحة",q:"الشبحة",t:"مع الحجور وسنان"},
+    {n:"رضوى",q:"رضوى",t:"شمال ينبع النخل"},
+    {n:"أملج",q:"أملج",t:"ساحل البحر الأحمر"}
+  ],
+  "الحجور (جهينة)":[
+    {n:"الشبحة",q:"الشبحة",t:"مع سنان وحبيش"}
+  ],
+  "رفاعة (جهينة)":[
+    {n:"ينبع البحر",q:"ينبع البحر",t:"ساحل البحر الأحمر — 250 كم من المدينة"},
+    {n:"تلعة نزة والنجف",q:"تلعة نزة",t:"مع نزة من جهينة"},
+    {n:"الشبحة",q:"الشبحة",t:"قليل من رفاعة"}
+  ],
+  "نزة (جهينة)":[
+    {n:"تلعة نزة والنجف",q:"تلعة نزة",t:"مع رفاعة"},
+    {n:"رأس البريدي",q:"رأس البريدي",t:"بالقرب من أملج — البريدي من نزة"}
+  ],
+  "أملج — فروع متعددة":[
+    {n:"أملج",q:"أملج",t:"الحمدة والمراوين وسنان والسمرة"},
+    {n:"رأس البريدي",q:"رأس البريدي",t:"البريدي من نزة"},
+    {n:"الشبحة",q:"الشبحة",t:"حبيش والحجور وسنان"},
+    {n:"الرويضات",q:"الرويضات أملج",t:"حجور"}
+  ],
+  "الكل — جميع المناطق التفصيلية":[
+    {n:"المليليح",q:"المليليح",t:"عروة — 50 كم من المدينة"},
+    {n:"بواط",q:"بواط",t:"عروة وذبيان وبني كلب"},
+    {n:"تيتد",q:"تيتد",t:"عروة"},
+    {n:"البوير",q:"البوير",t:"عروة وفروع جهينة"},
+    {n:"شجوى",q:"شجوى",t:"عروة وفروع جهينة"},
+    {n:"ترعة",q:"ترعة",t:"عروة والعوامرة"},
+    {n:"الأجرد",q:"الأجرد",t:"عروة وذبيان والمشادقة وبني كلب"},
+    {n:"الأشعر",q:"الأشعر",t:"عروة — جبل جهينة"},
+    {n:"العشيرة",q:"العشيرة",t:"الكليبات من جهينة"},
+    {n:"السدارة",q:"السدارة",t:"بني كلب من جهينة"},
+    {n:"وادي رشاد",q:"وادي رشاد",t:"عروة من جهينة"},
+    {n:"جبل عنتر والمقرح",q:"جبل عنتر",t:"عروة"},
+    {n:"البويرات",q:"البويرات",t:"الزوايدة — شمال جبل عنتر"},
+    {n:"السليلة",q:"السليلة",t:"القضاة — 180 كم من المدينة"},
+    {n:"الزبائر",q:"الزبائر",t:"القضاة وغيرهم"},
+    {n:"المرامية",q:"المرامية",t:"المراوين"},
+    {n:"عنمة",q:"عنمة",t:"المراوين والدبسة وبلي"},
+    {n:"أميرة",q:"اميرة",t:"الدبسة والمراوين"},
+    {n:"العين",q:"العين",t:"المراوين وعنمة وسنان"},
+    {n:"المربع",q:"المربع",t:"قوفة — أغلبهم العرف"},
+    {n:"القراصة",q:"القراصة العيص",t:"الحوافظة وعنمة"},
+    {n:"العيص",q:"العيص",t:"فروع متعددة من جهينة"},
+    {n:"الفرع",q:"الفرع العيص",t:"قوفة"},
+    {n:"الشبحة",q:"الشبحة",t:"حبيش والحجور وسنان"},
+    {n:"الحرة شرق الشبحة",q:"الحرة الشبحة",t:"سنان"},
+    {n:"الهيم",q:"الهيم ينبع النخل",t:"خليط من جهينة"},
+    {n:"عدان والريان",q:"عدان",t:"ذبيان وغيرهم"},
+    {n:"رضوى",q:"رضوى",t:"المشاعلة وحبيش"},
+    {n:"الفقعلي",q:"الفقعلي ينبع النخل",t:"العوامرة وذبيان"},
+    {n:"الفرعة",q:"الفرعة ينبع النخل",t:"خليط — مناطق زراعية"},
+    {n:"القرص",q:"القرص",t:"ذبيان والربيات"},
+    {n:"تلعة نزة والنجف",q:"تلعة نزة",t:"نزة ورفاعة"},
+    {n:"أملج",q:"أملج",t:"الحمدة والمراوين وسنان والسمرة"},
+    {n:"رأس البريدي",q:"رأس البريدي",t:"البريدي من نزة"},
+    {n:"ينبع البحر",q:"ينبع البحر",t:"رفاعة وجهينة"}
+  ]
+};
+
+// دمج البيانات الجديدة مع القديمة
+Object.keys(jData2).forEach(function(key){
+  jData[key] = jData2[key];
+});
+
+// إعادة بناء القائمة المنسدلة
+while(jSel.options.length > 1) jSel.remove(1);
+Object.keys(jData).forEach(function(key){
+  var opt=document.createElement('option');
+  opt.value=key;
+  opt.textContent=key+' ('+jData[key].length+' موقع)';
+  jSel.appendChild(opt);
+});
+</script>
+
+<!-- ========== قسم مطير ========== -->
+<style>
+.m-wrap{max-width:900px;margin:2rem auto 0;padding:0 1rem 3rem}
+.m-hero{background:linear-gradient(135deg,#1a0a00 0%,#5C2E00 50%,#8B4513 100%);padding:1.8rem 1.5rem;text-align:center;border-radius:14px;margin-bottom:1.2rem;position:relative;overflow:hidden}
+.m-hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.02) 0,rgba(255,255,255,0.02) 1px,transparent 1px,transparent 35px)}
+.m-hero h2{font-size:22px;font-weight:600;color:#F5CFA0;margin-bottom:5px;position:relative}
+.m-hero p{font-size:12px;color:rgba(245,207,160,0.75);position:relative}
+.m-stats{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;position:relative}
+.m-stat{background:rgba(139,69,19,0.35);border:1px solid rgba(139,69,19,0.7);border-radius:20px;padding:4px 14px;font-size:12px;color:#F5CFA0}
+.m-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.m-select{flex:1;min-width:200px;padding:10px 14px;font-size:14px;border-radius:10px;border:1px solid #d0d0d0;background:#fff;color:#1a1a1a;outline:none;font-family:inherit;cursor:pointer}
+.m-select:focus{border-color:#8B4513}
+.m-search{flex:1;min-width:180px;padding:10px 14px;font-size:14px;border-radius:10px;border:1px solid #d0d0d0;background:#fff;color:#1a1a1a;outline:none;font-family:inherit}
+.m-search:focus{border-color:#8B4513}
+.m-header{background:#fff;border-right:4px solid #8B4513;border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:13px;font-weight:600;color:#3a1a00;box-shadow:0 1px 3px rgba(0,0,0,0.06);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.m-count{background:#FDF0DC;color:#5C2E00;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:400}
+.m-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-bottom:10px}
+.m-card{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:11px 13px;cursor:pointer;display:block;transition:all .15s}
+.m-card:hover{border-color:#8B4513;background:#FDF6EC;transform:translateY(-1px);box-shadow:0 3px 8px rgba(139,69,19,0.12)}
+.m-name{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+.m-name svg{width:12px;height:12px;color:#8B4513;flex-shrink:0}
+.m-region{font-size:11px;color:#8B4513;background:#FDF0DC;border-radius:8px;padding:2px 7px;display:inline-block;margin-top:3px}
+.m-empty{text-align:center;padding:2.5rem;color:#888;font-size:14px}
+.m-sep{height:2px;background:linear-gradient(to left,transparent,#c0804a,transparent);margin:2rem 0}
+</style>
+
+<div class="m-sep"></div>
+<div class="m-wrap">
+  <div class="m-hero">
+    <div style="font-size:36px;margin-bottom:8px;position:relative">🐎</div>
+    <h2>مراكز وهجر وقرى قبيلة مطير</h2>
+    <p>اختر الفرع من القائمة لعرض مواقعه — اضغط لاستعراض الموقع مباشرة</p>
+    <div class="m-stats">
+      <div class="m-stat">⚔️ 47 فرعاً</div>
+      <div class="m-stat">📍 205 موقع مصنف</div>
+      <div class="m-stat">🗺️ هجر وقرى ومراكز</div>
+    </div>
+  </div>
+
+  <div class="m-controls">
+    <select class="m-select" id="mSelect">
+      <option value="">— اختر الفرع —</option>
+    </select>
+    <input class="m-search" id="mSearch" type="text" placeholder="بحث في المواقع...">
+  </div>
+
+  <div id="mResult"><div class="m-empty">👆 اختر فرعاً من القائمة لعرض مواقعه</div></div>
+</div>
+
+<script>
+var mData = {
+  "الشلالحة":[{n:"ابو عشر",q:"ابو عشر",r:"القصيم"},{n:"الاصيحر",q:"الاصيحر",r:"الحجاز"},{n:"ام ارطى",q:"ام ارطى",r:"القصيم"},{n:"ام شيح",q:"ام شيح",r:"عالية نجد"},{n:"البحرة",q:"البحرة",r:"عالية نجد"},{n:"بدايع الرحامين",q:"بدايع الرحامين",r:"الحجاز"},{n:"البراقية",q:"البراقية",r:"الحجاز"},{n:"الحيل",q:"الحيل",r:"الحجاز"},{n:"الحمنة",q:"الحمنة",r:"بين مكة والمدينة"},{n:"دحمولة",q:"دحمولة",r:"عالية نجد"},{n:"الدمثية",q:"الدمثية",r:"الحجاز"},{n:"رميثة",q:"رميثة",r:"عالية نجد"},{n:"الرحيمية",q:"الرحيمية",r:"القصيم"},{n:"الرفايع 2",q:"الرفايع 2",r:"الحجاز"},{n:"رفايع اللهب",q:"رفايع اللهب",r:"القصيم"},{n:"الرشا",q:"الرشا",r:"الحجاز"},{n:"سديرة",q:"سديرة",r:"عالية نجد"},{n:"الرايسية",q:"الرايسية",r:"القصيم"},{n:"سمحان",q:"سمحان",r:"عالية نجد"},{n:"الشفا",q:"الشفا",r:"عالية نجد"},{n:"الصالحية",q:"الصالحية",r:"عالية نجد"},{n:"الصميما",q:"الصميما",r:"الحجاز"},{n:"العبدلي",q:"العبدلي",r:"القصيم"},{n:"عشيرة",q:"عشيرة",r:"القصيم"},{n:"العبيل",q:"العبيل",r:"قرب عفيف"},{n:"الغاشية",q:"الغاشية",r:"الحجاز"},{n:"القرن",q:"القرن",r:"بين مكة والمدينة"},{n:"القاعية 2",q:"القاعية 2",r:"القصيم"},{n:"القويعية",q:"القويعية",r:"الحجاز"},{n:"مشرفة 3",q:"مشرفة 3",r:"الحجاز"},{n:"المرقب",q:"المرقب",r:"القصيم"},{n:"المواريد",q:"المواريد",r:"بين مكة والمدينة"}],
+  "العضيلات":[{n:"الاثلة",q:"الاثلة",r:"القصيم"},{n:"ام العراد",q:"ام العراد",r:"الحجاز"},{n:"ام طليحة",q:"ام طليحة",r:"القصيم"},{n:"البديع",q:"البديع",r:"عالية نجد"},{n:"الحفيرية",q:"الحفيرية",r:"الحجاز"},{n:"خرجا",q:"خرجا",r:"عالية نجد"},{n:"الخرما الشمالية",q:"الخرما الشمالية",r:"القصيم"},{n:"الخرما الجنوبية",q:"الخرما الجنوبية",r:"القصيم"},{n:"الدحلة",q:"الدحلة",r:"القصيم"},{n:"ربيق",q:"ربيق",r:"القصيم"},{n:"الربقية",q:"الربقية",r:"القصيم"},{n:"الرقابية",q:"الرقابية",r:"الحجاز"},{n:"سامودة",q:"سامودة",r:"القصيم"},{n:"سمر",q:"سمر",r:"الحجاز"},{n:"السعدان",q:"السعدان",r:"عالية نجد"},{n:"الشواطن",q:"الشواطن",r:"عالية نجد"},{n:"طلال",q:"طلال",r:"عالية نجد"},{n:"الطويرفة",q:"الطويرفة",r:"عالية نجد"},{n:"علبا والنعايم",q:"علبا والنعايم",r:"عالية نجد"},{n:"عنيزة",q:"عنيزة",r:"عالية نجد"},{n:"فيضة المويهية",q:"فيضة المويهية",r:"عالية نجد"},{n:"المعدن",q:"المعدن",r:"الحجاز"},{n:"المويهية",q:"المويهية",r:"الحجاز"},{n:"مشوقة",q:"مشوقة",r:"الحجاز"},{n:"الملقى",q:"الملقى",r:"القصيم"}],
+  "الموازين":[{n:"الاطلوحة",q:"الاطلوحة",r:"عالية نجد"},{n:"ام سلمة",q:"ام سلمة",r:"عالية نجد"},{n:"بدرا",q:"بدرا",r:"عالية نجد"},{n:"ثرب",q:"ثرب",r:"الحجاز"},{n:"الحمادة",q:"الحمادة",r:"عالية نجد"},{n:"الراسية",q:"الراسية",r:"عالية نجد"},{n:"الرفيعة 2",q:"الرفيعة 2",r:"القصيم"},{n:"الغبية",q:"الغبية",r:"عالية نجد"},{n:"الرفايع",q:"الرفايع",r:"عالية نجد"},{n:"رشيدة",q:"رشيدة",r:"عالية نجد"},{n:"الركنة",q:"الركنة",r:"عالية نجد"},{n:"ريمان",q:"ريمان",r:"عالية نجد"},{n:"السحيمي",q:"السحيمي",r:"القصيم"},{n:"الشمطي",q:"الشمطي",r:"القصيم"},{n:"صعينين",q:"صعينين",r:"القصيم"},{n:"الطويلة",q:"الطويلة",r:"الحجاز"},{n:"الظاهرية",q:"الظاهرية",r:"القصيم"},{n:"العشاي",q:"العشاي",r:"عالية نجد"},{n:"فيضة الريشية",q:"فيضة الريشية",r:"عالية نجد"},{n:"القياسر",q:"القياسر",r:"الحجاز"},{n:"ليم",q:"ليم",r:"عالية نجد"},{n:"مشرفة 2",q:"مشرفة 2",r:"عالية نجد"},{n:"المندسة",q:"المندسة",r:"القصيم"},{n:"نجخ",q:"نجخ",r:"عالية نجد"}],
+  "الدوشان":[{n:"الارطاوية",q:"الارطاوية",r:"شرق نجد"},{n:"ام الجماجم",q:"ام الجماجم",r:"شرق نجد"},{n:"البويبات",q:"البويبات",r:"الصمان"},{n:"الدجاني",q:"الدجاني",r:"قرب الارطاوية"},{n:"الرفيعة",q:"الرفيعة",r:"الصمان"},{n:"الشيط",q:"الشيط",r:"الصمان"},{n:"الشيحية",q:"الشيحية",r:"الصمان"},{n:"الصداوي",q:"الصداوي",r:"قرب حفرالباطن"},{n:"العاذرية",q:"العاذرية",r:"الصمان"},{n:"الفريدة",q:"الفريدة",r:"الصمان"},{n:"القاعية",q:"القاعية",r:"قرب الارطاوية"},{n:"قرية العليا",q:"قرية العليا",r:"الصمان"},{n:"القرعاء",q:"القرعاء",r:"الصمان"},{n:"اللصافة",q:"اللصافة",r:"الصمان"},{n:"اللهابة",q:"اللهابة",r:"الصمان"},{n:"العبيل 2",q:"العبيل 2",r:"الصمان"},{n:"مطربة",q:"مطربة",r:"الصمان"}],
+  "الرخمان":[{n:"ام طليحة 3",q:"ام طليحة 3",r:"قرب ام الجماجم"},{n:"ام سديرة 2",q:"ام سديرة 2",r:"شمال الارطاوية"},{n:"حنيدر",q:"حنيدر",r:"قرب الارطاوية"},{n:"حويمضة",q:"حويمضة",r:"قرب الارطاوية"},{n:"خنفيسان",q:"خنفيسان",r:"قرب الارطاوية"},{n:"السحيمي 2",q:"السحيمي 2",r:"قرب الارطاوية"},{n:"الشامية",q:"الشامية",r:"الصمان"},{n:"العقلة",q:"العقلة",r:"قرب الارطاوية"},{n:"مشرفة",q:"مشرفة",r:"قرب الارطاوية"},{n:"مشلح",q:"مشلح",r:"قرب الارطاوية"},{n:"مشاش عوض",q:"مشاش عوض",r:"قرب الارطاوية"}],
+  "الدياحين":[{n:"الجميماء",q:"الجميماء",r:"الحجاز"},{n:"الجميم",q:"الجميم",r:"الحجاز"},{n:"سنيدة",q:"سنيدة",r:"قرب الزلفي"},{n:"العثيمة",q:"العثيمة",r:"الحجاز"},{n:"الفويسه",q:"الفويسه",r:"الحجاز"},{n:"قاران 2",q:"قاران 2",r:"القصيم"},{n:"القبعية",q:"القبعية",r:"القصيم"}],
+  "بني عزيز":[{n:"الجصة العليا",q:"الجصة العليا",r:"الحجاز"},{n:"الحويمضة",q:"الحويمضة",r:"الحجاز"},{n:"السوسية",q:"السوسية",r:"الحجاز"},{n:"العزيزية",q:"العزيزية",r:"الحجاز"},{n:"غفيرة",q:"غفيرة",r:"الحجاز"},{n:"المذخرة",q:"المذخرة",r:"الحجاز"},{n:"الملحاء",q:"الملحاء",r:"الحجاز"}],
+  "ميمون":[{n:"حسو عليا",q:"حسو عليا",r:"الحجاز"},{n:"صخيبرة",q:"صخيبرة",r:"عالية نجد"},{n:"العبدلية 2",q:"العبدلية 2",r:"القصيم"},{n:"الفرضخية",q:"الفرضخية",r:"وسط نجد"},{n:"القوز",q:"القوز",r:"عالية نجد"},{n:"المتياهة الجنوبية",q:"المتياهة الجنوبية",r:"الصمان"},{n:"المكيلي",q:"المكيلي",r:"القصيم"}],
+  "الحمادين":[{n:"ام خشب",q:"ام خشب",r:"القصيم"},{n:"ام عشر",q:"ام عشر",r:"شعيب الباطن"},{n:"ام دباب",q:"ام دباب",r:"القصيم"},{n:"ام طليحة 2",q:"ام طليحة 2",r:"القصيم"},{n:"اوثيلة",q:"اوثيلة",r:"نفود السر"},{n:"الثامرية",q:"الثامرية",r:"القصيم"}],
+  "العقالية":[{n:"ام العويقل",q:"ام العويقل",r:"الحجاز"},{n:"الجامعية",q:"الجامعية",r:"عالية نجد"},{n:"الجديدات",q:"الجديدات",r:"القصيم"},{n:"حاذة",q:"حاذة",r:"الحجاز"},{n:"محامة العقالية",q:"محامة العقالية",r:"عالية نجد"}],
+  "الجبلان":[{n:"ام سديرة",q:"ام سديرة",r:"الصمان"},{n:"الحيرا",q:"الحيرا",r:"الصمان"},{n:"خبيراء",q:"خبيراء",r:"الصمان"},{n:"الدبية",q:"الدبية",r:"الصمان"},{n:"مناخ",q:"مناخ",r:"الصمان"}],
+  "الشطر":[{n:"حتلان",q:"حتلان",r:"الحجاز"},{n:"الشلفحية",q:"الشلفحية",r:"القصيم"},{n:"العمق",q:"العمق",r:"الحجاز"},{n:"عواضة",q:"عواضة",r:"عالية نجد"},{n:"المطاوي",q:"المطاوي",r:"عالية نجد"}],
+  "الشطايطة":[{n:"جفرة",q:"جفرة",r:"عالية نجد"},{n:"الحمادة 2",q:"الحمادة 2",r:"عالية نجد"},{n:"خونة",q:"خونة",r:"الحجاز"},{n:"الرخمية",q:"الرخمية",r:"عالية نجد"}],
+  "المهالكة":[{n:"اوضاخ",q:"اوضاخ",r:"القصيم"},{n:"الدمثي",q:"الدمثي",r:"عالية نجد"},{n:"الرفيعة 3",q:"الرفيعة 3",r:"قرب ساجر"}],
+  "اليبس":[{n:"ام سدرة",q:"ام سدرة",r:"قرب المجمعة"},{n:"ساعدة",q:"ساعدة",r:"الحجاز"},{n:"المحامة",q:"المحامة",r:"عالية نجد"}],
+  "المشاريف":[{n:"الاطلوحة",q:"الاطلوحة",r:"الحجاز"},{n:"خنقة المزرع",q:"خنقة المزرع",r:"الحجاز"},{n:"المرزع",q:"المرزع",r:"الحجاز"}],
+  "الصعران":[{n:"الغمر",q:"الغمر",r:"الحجاز"},{n:"الفيوان",q:"الفيوان",r:"قرب حفرالباطن"},{n:"الفروثي",q:"الفروثي",r:"قرب المجمعة"}],
+  "العبيات":[{n:"ام قليب",q:"ام قليب",r:"قرب حفرالباطن"},{n:"الذيبية",q:"الذيبية",r:"قرب حفرالباطن"}],
+  "البراعصة":[{n:"ام غور",q:"ام غور",r:"الصمان"},{n:"السورية",q:"السورية",r:"الصمان"}],
+  "المحالسة":[{n:"بوضاء",q:"بوضاء",r:"سدير"},{n:"الشحمة",q:"الشحمة",r:"قرب المجمعة"}],
+  "الهجال":[{n:"الرويضة",q:"الرويضة",r:"الحجاز"},{n:"العبدلية",q:"العبدلية",r:"القصيم"}],
+  "مختلط":[{n:"السويرقية",q:"السويرقية",r:"الحجاز"},{n:"الموية",q:"الموية",r:"قرب الزلفي"}],
+  "ذوي عون":[{n:"السعيرية",q:"السعيرية",r:"الدبدبة"},{n:"العمار",q:"العمار",r:"القصيم"}],
+  "الوساما":[{n:"صفينة",q:"صفينة",r:"الحجاز"},{n:"فجيج",q:"فجيج",r:"الحجاز"}],
+  "الحلف":[{n:"الصيدية",q:"الصيدية",r:"القصيم"},{n:"الفيضة",q:"الفيضة",r:"الحجاز"}],
+  "الصعبة":[{n:"الارطاوي",q:"الارطاوي",r:"منطقة السر في نجد"}],
+  "الهوامل":[{n:"امبايض",q:"امبايض",r:"سدير"}],
+  "ذوي سعدون":[{n:"ام حزم",q:"ام حزم",r:"القصيم"}],
+  "العقيلات":[{n:"بطحي",q:"بطحي",r:"عالية نجد"}],
+  "الحمايين":[{n:"بدع الحمايين",q:"بدع الحمايين",r:"القصيم"}],
+  "مختلطة":[{n:"البتيراء",q:"البتيراء",r:"قرب الارطاوية"}],
+  "المريخات":[{n:"جراب",q:"جراب",r:"قرب الارطاوية"}],
+  "الملاعبة":[{n:"الجعلة",q:"الجعلة",r:"القصيم"}],
+  "الشثيلات":[{n:"الحسو",q:"الحسو",r:"القصيم"}],
+  "الهدابين":[{n:"دابان",q:"دابان",r:"القصيم"}],
+  "البصايصة":[{n:"ذبحة",q:"ذبحة",r:"قرب حفرالباطن"}],
+  "الجعافرة":[{n:"سليما",q:"سليما",r:"عالية نجد"}],
+  "الموازين والشطايطة":[{n:"ضرية",q:"ضرية",r:"القصيم"}],
+  "الجشوش":[{n:"عشيران",q:"عشيران",r:"القصيم"}],
+  "عبدله":[{n:"فريضيخ",q:"فريضيخ",r:"عالية نجد"}],
+  "الشباشرة":[{n:"الفعرة",q:"الفعرة",r:"الحجاز"}],
+  "العوارض":[{n:"قاران",q:"قاران",r:"الحجاز"}],
+  "الفغمة":[{n:"قرية الفغمة",q:"قرية الفغمة",r:"الصمان"}],
+  "ذوي بدير":[{n:"المساعدية",q:"المساعدية",r:"القصيم"}],
+  "الجبرة":[{n:"العثية",q:"العثية",r:"قرب الارطاوية"}],
+  "العونة":[{n:"المطيوي",q:"المطيوي",r:"عالية نجد"}],
+  "السقايين":[{n:"مليح",q:"مليح",r:"القصيم"}]
+};
+
+var mIconExt='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+var mSel=document.getElementById('mSelect');
+var mSearch=document.getElementById('mSearch');
+var mResult=document.getElementById('mResult');
+
+Object.keys(mData).forEach(function(tribe){
+  var opt=document.createElement('option');
+  opt.value=tribe;
+  opt.textContent=tribe+' — '+mData[tribe].length+' موقع';
+  mSel.appendChild(opt);
+});
+
+function renderM(){
+  var selected=mSel.value;
+  var srch=mSearch.value.trim();
+  mResult.innerHTML='';
+  if(!selected){
+    mResult.innerHTML='<div class="m-empty">👆 اختر فرعاً من القائمة لعرض مواقعه</div>';
+    return;
+  }
+  var locs=mData[selected]||[];
+  var filtered=srch?locs.filter(function(l){return l.n.indexOf(srch)>=0||l.r.indexOf(srch)>=0;}):locs;
+  if(!filtered.length){
+    mResult.innerHTML='<div class="m-empty">لا توجد نتائج</div>';
+    return;
+  }
+  var hdr=document.createElement('div');
+  hdr.className='m-header';
+  hdr.innerHTML='🐎 '+selected+' <span class="m-count">'+filtered.length+' موقع</span>';
+  mResult.appendChild(hdr);
+  var grid=document.createElement('div');
+  grid.className='m-grid';
+  filtered.forEach(function(loc){
+    var card=document.createElement('div');
+    card.className='m-card';
+    (function(l,t){ card.onclick=function(){ openMap(l.n, l.q, t+' — '+l.r); }; })(loc,selected);
+    card.innerHTML='<div class="m-name">'+loc.n+mIconExt+'</div><span class="m-region">'+loc.r+'</span>';
+    grid.appendChild(card);
+  });
+  mResult.appendChild(grid);
+}
+
+mSel.addEventListener('change',renderM);
+mSearch.addEventListener('input',renderM);
+</script>
